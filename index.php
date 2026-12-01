@@ -12,6 +12,6 @@ $ui = new WebUI2([
     'contentFile' => 'body.inc.php',
 ]);
 
-$ui->addCSS('public/styles.css')
+$ui->addCSS('dist/styles.css')
     ->addViteManifest()
     ->render();

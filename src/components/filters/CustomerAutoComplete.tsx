@@ -46,9 +46,9 @@ export default function CustomerAutoComplete() {
                 || customerKey(c).replace('-', '').includes(state.inputValue.toUpperCase())
                 || c.BillToName.toUpperCase().includes(state.inputValue.toUpperCase()))}
             renderInput={(params) => {
-                const {className, value, size, ...inputProps} = params.inputProps;
+                const {className, value, size, ...inputProps} = params.slotProps.htmlInput;
                 return (
-                    <InputGroup size="sm" ref={params.InputProps.ref}>
+                    <InputGroup size="sm" ref={params.slotProps.input.ref}>
                         <InputGroup.Text>
                             <span className="bi-shop-window"/>
                         </InputGroup.Text>

@@ -3,7 +3,7 @@ import {groupTitle, selectStatusList} from "./index";
 import Menu from "@mui/material/Menu";
 import ListSubheader from "@mui/material/ListSubheader";
 import CheckedMenuItem from "./CheckedMenuItem";
-import {useAppSelector} from "../../app/configureStore";
+import {useAppSelector} from "@/app/configureStore.ts";
 import {selectStatusCounts} from "../orders/selectors";
 import type {OpenOrderStatusGroup} from "../../types";
 
@@ -24,7 +24,7 @@ const OrderStatusSelect = ({value, onChange, anchorEl, onClose}: OrderStatusSele
 
     return (
         <Menu open={!!anchorEl} onClose={onClose} sx={{maxHeight: '75vh'}}
-              anchorEl={anchorEl} MenuListProps={{dense: true}}>
+              anchorEl={anchorEl} slotProps={{list: {dense: true}}}>
             <CheckedMenuItem onClick={() => onChange(null)} checked={!value}>
                 Clear Status
             </CheckedMenuItem>

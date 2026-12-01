@@ -25,7 +25,8 @@ import {
     toggleShowLate,
     toggleShowOnCancelDate,
     toggleShowOpen,
-    toggleShowPastCancelDate, toggleShowTest,
+    toggleShowPastCancelDate,
+    toggleShowTest,
     toggleShowWeb
 } from "./actions";
 import Decimal from "decimal.js";
@@ -36,7 +37,7 @@ export type OrderStatusCounts = Record<string, number>;
 
 export interface OrdersState {
     grouping: SalesOrderGroupList;
-    status: 'init'|'idle'|'loading'|'saving'|'rejected';
+    status: 'init' | 'idle' | 'loading' | 'saving' | 'rejected';
     loading: boolean;
     loaded: boolean;
     filters: {

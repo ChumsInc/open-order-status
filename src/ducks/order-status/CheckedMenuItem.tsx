@@ -21,7 +21,7 @@ const CheckedMenuItem = ({checked, colorCode, count, children, ...rest}:CheckedM
                 </ListItemIcon>
             )}
             <ListItemText inset={!checked}>
-                <Stack direction="row" alignItems="center">
+                <Stack direction="row" sx={{alignItems: 'center'}} component="div" useFlexGap>
                     <Box sx={{width: '10px', height: '10px', mr: 1}} className={`bg-${colorCode}`} />
                     <Box sx={{flex: '1 1 auto'}}>{children}</Box>
                     <Box>
