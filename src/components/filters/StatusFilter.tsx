@@ -1,13 +1,13 @@
 import {startTransition, useEffect, useState} from "react";
-import {useAppDispatch, useAppSelector} from "../../app/configureStore";
+import {useAppDispatch, useAppSelector} from "@/app/configureStore.ts";
 import {useSelector} from "react-redux";
-import {selectStatusFilter} from "../../ducks/orders/selectors";
+import {selectStatusFilter} from "@/ducks/orders/selectors.ts";
 import OrderStatusSelect from "../../ducks/order-status/OrderStatusSelect";
 import classNames from "classnames";
-import {selectStatusByCode, selectStatusList} from "../../ducks/order-status";
-import {setStatusFilter} from "../../ducks/orders/actions";
+import {selectStatusByCode, selectStatusList} from "@/ducks/order-status";
+import {setStatusFilter} from "@/ducks/orders/actions.ts";
 import type {OpenOrderStatusCode} from "../../types";
-import {statusButtonClassName} from "../../ducks/order-status/utils";
+import {statusButtonClassName} from "@/ducks/order-status/utils.ts";
 import ButtonGroup from "react-bootstrap/ButtonGroup";
 import Button from "react-bootstrap/Button";
 
@@ -21,7 +21,7 @@ function StatusFilter() {
 
     useEffect(() => {
         startTransition(() => {
-            const [current] = list.filter(sc => sc.StatusCode === statusCode);
+            const [current] = list.filter(sc => sc.statusCode === statusCode);
             setCurrent(current ?? null);
         })
     }, [statusCode, list]);
@@ -40,9 +40,9 @@ function StatusFilter() {
             <ButtonGroup size="sm" className="btn-group btn-group-sm">
                 <button className={classNames(
                     'btn',
-                    statusButtonClassName({statusCode: current?.StatusCode, colorCode: current?.colorCode}))}
+                    statusButtonClassName({statusCode: current?.statusCode, colorCode: current?.colorCode}))}
                         onClick={(ev) => setAnchorEl(ev.currentTarget)}>
-                    {(currentStatus?.StatusDescription ?? statusCode) || 'Filter by Status'}
+                    {(currentStatus?.statusDescription ?? statusCode) || 'Filter by Status'}
                 </button>
                 <Button variant="outline-secondary" aria-label="Clear Status Filter"
                         disabled={!current}

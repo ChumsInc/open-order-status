@@ -13,6 +13,7 @@ import {toggleExpandGroup} from "@/ducks/orders/actions";
 import classNames from "classnames";
 import Tooltip from "@mui/material/Tooltip";
 import {VALUE_VARIES} from "@/utils/utils";
+import type {SortProps} from "chums-types";
 
 const SalesOrderToggle = ({row}: { row: SalesOrderRow }) => {
     const dispatch = useAppDispatch();
@@ -20,11 +21,12 @@ const SalesOrderToggle = ({row}: { row: SalesOrderRow }) => {
     const group = useAppSelector((state) => selectOrderGroup(state, key));
     const salesOrderNo = useSelector(selectSalesOrderNo);
     const orders = useSelector(selectFilteredOrderNos);
-    const sort = useSelector(selectSort);
+    const sort:SortProps<SalesOrderRow> = useSelector(selectSort);
     const rowsPerPage = useSelector(selectRowsPerPage);
+    const sortField:keyof SalesOrderRow = sort.field;
 
     const onToggleOpen = () => {
-        if (row[sort.field] === VALUE_VARIES) {
+        if (row[sortField] === VALUE_VARIES) {
             return;
         }
         dispatch(toggleExpandGroup({groupKey: key}))
@@ -40,7 +42,7 @@ const SalesOrderToggle = ({row}: { row: SalesOrderRow }) => {
 
     if (!group.expanded) {
         return (
-            <Tooltip arrow title={row[sort.field] === VALUE_VARIES ? 'Unable to expand on current sort' : 'Expand group'}>
+            <Tooltip arrow title={row[sortField] === VALUE_VARIES ? 'Unable to expand on current sort' : 'Expand group'}>
                 <div onClick={onToggleOpen} style={{cursor: 'pointer'}} className="px-1">
                     <span className="ms-3 bi-caret-down-square"/>
                 </div>

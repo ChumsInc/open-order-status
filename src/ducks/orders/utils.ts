@@ -1,6 +1,6 @@
 import {storageKeys} from "@/api/preferences";
 import type {OrdersState} from "./index";
-import type {SortProps} from "chums-types";
+import type {SalesOrderWithStatus, SortProps} from "chums-types";
 import type {SalesOrderRow, SalesOrderTotals} from "@/types/index";
 import dayjs from "dayjs";
 import Decimal from "decimal.js";
@@ -8,7 +8,7 @@ import {customerKey, getContainerEl} from "@/utils/utils";
 import {LocalStore} from "@chumsinc/ui-utils";
 
 
-export const initialSort: SortProps<SalesOrderRow> = {field: 'ShipExpireDate', ascending: true};
+export const initialSort: SortProps<SalesOrderWithStatus> = {field: 'ShipExpireDate', ascending: true};
 
 const initialTotals: SalesOrderTotals = {
     "onTime": {count: 0, value: 0},
@@ -72,7 +72,7 @@ export const initialState = (): OrdersState => {
 };
 
 export const groupKeyDate = (date: string | null) => !date ? '-' : dayjs(date).format('YYYYMMDD');
-export const groupKey = (row: SalesOrderRow) => [
+export const groupKey = (row: SalesOrderWithStatus) => [
     `${row.ARDivisionNo}-${row.CustomerNo}`,
     row.OrderType,
     row.OrderStatus,
@@ -83,15 +83,16 @@ export const groupKey = (row: SalesOrderRow) => [
     `${+!!row.CurrentInvoiceNo}}`
 ].join('/');
 
-export const defaultOrderSorter = (a: SalesOrderRow, b: SalesOrderRow): number => {
+export const defaultOrderSorter = (a: SalesOrderWithStatus, b: SalesOrderWithStatus): number => {
     return groupKey(a) === groupKey(b)
         ? (a.SalesOrderNo > b.SalesOrderNo ? 1 : -1)
         : (groupKey(a) > groupKey(b) ? 1 : -1);
 }
 
-export const orderSorter = ({field, ascending}: SortProps<SalesOrderRow>) =>
-    (a: SalesOrderRow, b: SalesOrderRow) => {
-        const sortMod = ascending ? 1 : -1;
+export const orderSorter = (sort: SortProps<SalesOrderWithStatus>) =>
+    (a: SalesOrderWithStatus, b: SalesOrderWithStatus) => {
+        const field:keyof SalesOrderWithStatus = sort.field;
+        const sortMod = sort.ascending ? 1 : -1;
 
         switch (field) {
             case 'SalesOrderNo':

@@ -1,15 +1,15 @@
 import {createAction, createAsyncThunk} from "@reduxjs/toolkit";
 import type {
     BasicCustomer,
+    OpenOrderStatusGroupBody,
     SalesOrderRow,
-    SalesOrderStatusData,
-    SalesOrderStatusRow,
+    SaveOrderStatusBody,
     ToggleExpandOrder
 } from "../../types";
 import {fetchOrdersList, postOrderStatus} from "../../api";
-import type {RootState} from "../../app/configureStore";
+import type {RootState} from "@/app/configureStore.ts";
 import {selectFetchOrderOptions, selectOrderGroup, selectOrdersStatus} from "./selectors";
-import type {SortProps} from "chums-types";
+import type {SalesOrderWithStatus, SortProps} from "chums-types";
 
 export const setARDivisionNoFilter = createAction<string>('orders/filters/setARDivisionNo');
 export const setCustomerFilter = createAction<BasicCustomer | null>('orders/filters/setCustomer');
@@ -37,7 +37,7 @@ export const toggleExpandGroup = createAction<ToggleExpandOrder>('orders/groups/
 export const toggleExpandAllGroups = createAction<boolean | undefined>('orders/groups/expandAll');
 
 export interface LoadOrdersResponse {
-    orders: SalesOrderRow[],
+    orders: SalesOrderWithStatus[],
     updated: string;
 }
 
@@ -61,7 +61,7 @@ export const loadOrders = createAsyncThunk<LoadOrdersResponse, void, { state: Ro
     }
 )
 
-export const saveOrderStatus = createAsyncThunk<SalesOrderStatusRow | null, SalesOrderStatusData>(
+export const saveOrderStatus = createAsyncThunk<SalesOrderRow | null, SaveOrderStatusBody>(
     'orders/saveStatus',
     async (arg) => {
         return await postOrderStatus(arg);
@@ -74,23 +74,23 @@ export const saveOrderStatus = createAsyncThunk<SalesOrderStatusRow | null, Sale
             if (!group) {
                 return false;
             }
-            const [salesOrder] = group.salesOrders.filter(row => row.SalesOrderNo === arg.SalesOrderNo);
+            const [salesOrder] = group.salesOrders.filter(row => row.SalesOrderNo === arg.salesOrderNo);
             return !!salesOrder && !salesOrder.saving && status === 'idle';
         }
     }
 )
 
-export const saveGroupStatus = createAsyncThunk<void, SalesOrderStatusData>(
+export const saveGroupStatus = createAsyncThunk<void, OpenOrderStatusGroupBody>(
     'orders/saveGroupStatus',
     async (arg, {dispatch, getState}) => {
         const state = getState() as RootState;
         const group = selectOrderGroup(state, arg.groupKey);
         for await (const so of group?.salesOrders ?? []) {
-            const data: SalesOrderStatusData = {
+            const data: SaveOrderStatusBody = {
                 groupKey: arg.groupKey,
-                SalesOrderNo: so.SalesOrderNo,
-                StatusCode: arg.StatusCode ?? so.status?.StatusCode ?? '',
-                Notes: arg.Notes ?? so.status?.Notes ?? '',
+                salesOrderNo: so.SalesOrderNo,
+                state: so.status?.StatusCode ?? '',
+                note: arg.note ?? so.status?.Notes ?? '',
             }
             await dispatch(saveOrderStatus(data));
         }

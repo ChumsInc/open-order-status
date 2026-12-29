@@ -7,16 +7,18 @@ import SalesOrderNoRange from "./SalesOrderNoRange";
 import {toggleExpandGroup} from "@/ducks/orders/actions";
 import {VALUE_VARIES} from "@/utils/utils";
 import SalesOrderToggle from "./SalesOrderToggle";
+import type {SortProps} from "chums-types";
 
 const SalesOrderNo = ({row}:{row: SalesOrderRow}) => {
     const dispatch = useAppDispatch();
     const key = groupKey(row);
     const group = useAppSelector((state: RootState) => selectOrderGroup(state, key));
-    const sort = useAppSelector(selectSort);
+    const sort:SortProps<SalesOrderRow> = useAppSelector(selectSort);
     const salesOrderFilter = useAppSelector(selectSalesOrderNo);
 
     const clickHandler = () => {
-        if (row[sort.field] === VALUE_VARIES) {
+        const field:keyof SalesOrderRow = sort.field;
+        if (row[field] === VALUE_VARIES) {
             return;
         }
         dispatch(toggleExpandGroup({groupKey: key}));

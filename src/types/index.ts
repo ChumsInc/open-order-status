@@ -1,12 +1,12 @@
-import type {SalesOrderHeader} from "chums-types";
+import type {OpenOrderStatusBody, SalesOrderHeader, SalesOrderWithStatus} from "chums-types";
 export type BasicCustomer = Pick<SalesOrderHeader, 'ARDivisionNo'|'CustomerNo'|'BillToName'>
 export type OpenOrderStatusGroup = 'shipping' | 'cs' | 'imp';
 
 export interface OpenOrderStatusCode {
     id: number;
-    StatusCode: string;
-    StatusDescription: string;
-    StatusType: OpenOrderStatusGroup;
+    statusCode: string;
+    statusDescription: string;
+    statusType: OpenOrderStatusGroup;
     colorCode: string;
     priority: number;
 }
@@ -47,23 +47,7 @@ export interface SalesOrderLineComments {
     lineComments: string;
 }
 
-export interface SalesOrderRow extends Pick<SalesOrderHeader, 'ARDivisionNo' | 'CustomerNo' | 'SalesOrderNo'
-    | 'OrderDate' | 'OrderStatus' | 'OrderType' | 'BillToName' | 'ShipExpireDate' | 'ShipVia' | 'Comment'
-    | 'UDF_IMPRINTED' | 'CancelReasonCode' | 'CurrentInvoiceNo'> {
-    CancelDate: string|null;
-    UserLogon: string;
-    DateCreated: string;
-    TimeCreated: string;
-    DateUpdated: string;
-    TimeUpdated: string;
-    UpdatedByUser: string;
-    OrderAmt: number|string;
-    isEDI: boolean;
-    isB2B: boolean;
-    isWebsite: boolean;
-    CustomerName: string;
-    status: SalesOrderStatusRow|null;
-    lineComments: SalesOrderLineComments|null;
+export interface SalesOrderRow extends SalesOrderWithStatus {
     saving?: boolean;
     errorMessage?: string;
 }
@@ -104,4 +88,13 @@ export interface ToggleExpandOrder {
 export interface SortProps<T = unknown> {
     field: keyof T;
     ascending: boolean;
+}
+
+export interface OpenOrderStatusGroupBody extends Omit<OpenOrderStatusBody, 'state'> {
+    state?: string;
+    groupKey: string;
+}
+
+export interface SaveOrderStatusBody extends OpenOrderStatusBody {
+    groupKey: string;
 }

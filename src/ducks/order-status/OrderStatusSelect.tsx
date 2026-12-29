@@ -31,12 +31,12 @@ const OrderStatusSelect = ({value, onChange, anchorEl, onClose}: OrderStatusSele
             {orderStatusGroups.map(groupId => (
                 <div key={groupId}>
                     <ListSubheader>{groupTitle(groupId)}</ListSubheader>
-                    {list.filter(item => item.StatusType === groupId).map(item => (
-                        <CheckedMenuItem key={item.id} onClick={() => onChange(item.StatusCode)}
-                                         count={counts[item.StatusCode]}
+                    {list.filter(item => item.statusType === groupId).map(item => (
+                        <CheckedMenuItem key={item.id} onClick={() => onChange(item.statusCode)}
+                                         count={counts[item.statusCode]}
                                          colorCode={item.colorCode}
-                                         checked={value === item.StatusCode}>
-                            {item.StatusDescription}
+                                         checked={value === item.statusCode}>
+                            {item.statusDescription}
                         </CheckedMenuItem>
                     ))}
                 </div>

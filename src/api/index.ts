@@ -1,19 +1,14 @@
-import type {
-    ARDivisionList,
-    ARDivisionResponse,
-    OpenOrderStatusCode,
-    SalesOrderRow,
-    SalesOrderStatusData,
-    SalesOrderStatusRow
-} from "../types";
+import type {ARDivisionList, ARDivisionResponse, OpenOrderStatusCode, SalesOrderRow} from "../types";
 import {fetchJSON} from "@chumsinc/ui-utils";
 import dayjs from "dayjs";
+import type {ErrorResponse, OpenOrderStatusBody, SalesOrderWithStatus} from "chums-types";
+import {isErrorResponse} from "@/utils/utils.ts";
 
 export async function fetchStatusList(): Promise<OpenOrderStatusCode[]> {
     try {
-        const url = '/node-sage/api/CHI/salesorder/status/codes';
-        const res = await fetchJSON<{ states: OpenOrderStatusCode[] }>(url, {cache: 'no-cache'});
-        return res?.states ?? [];
+        const url = '/api/v2/shipping/sales-orders/open-order-status/status-codes.json';
+        const res = await fetchJSON<OpenOrderStatusCode[]>(url, {cache: 'no-cache'});
+        return res ?? [];
     } catch (err: unknown) {
         if (err instanceof Error) {
             console.debug("fetchStatusList()", err.message);
@@ -29,17 +24,19 @@ export interface FetchOrdersOptions {
     maxDate: string | Date;
 }
 
-export async function fetchOrdersList({imprint, maxDate}: FetchOrdersOptions): Promise<SalesOrderRow[]> {
+export async function fetchOrdersList({imprint, maxDate}: FetchOrdersOptions): Promise<SalesOrderWithStatus[]> {
     try {
-        const url = '/node-sage/api/CHI/salesorder/status/list'
         const options = new URLSearchParams();
-        options.set('company', 'chums')
         if (imprint) {
             options.set('type:imprint', 'on')
         }
-        options.set('maxdate', dayjs(maxDate).format('YYYY-MM-DD'));
-        const res = await fetchJSON<{ list: SalesOrderRow[] }>(url + '?' + options.toString(), {cache: 'no-cache'})
-        return res?.list ?? [];
+        options.set('maxDate', dayjs(maxDate).format('YYYY-MM-DD'));
+        const url = `/api/v2/shipping/sales-orders/open-order-status.json?${options.toString()}`;
+        const res = await fetchJSON<SalesOrderWithStatus[] | ErrorResponse>(url, {cache: 'no-cache'});
+        if (isErrorResponse(res)) {
+            return Promise.reject(new Error(res.error));
+        }
+        return res ?? [];
     } catch (err: unknown) {
         if (err instanceof Error) {
             console.debug("fetchOrdersList()", err.message);
@@ -50,19 +47,15 @@ export async function fetchOrdersList({imprint, maxDate}: FetchOrdersOptions): P
     }
 }
 
-export async function postOrderStatus(arg:SalesOrderStatusData):Promise<SalesOrderStatusRow|null> {
+export async function postOrderStatus(arg: OpenOrderStatusBody): Promise<SalesOrderRow | null> {
     try {
-        const body = {
-            action: 'save',
-            company: 'chums',
-            so: arg.SalesOrderNo,
-            state: arg.StatusCode ?? '',
-            note: arg.Notes ?? '',
+        const url = `/api/v2/shipping/sales-orders/open-order-status.json`;
+        const res = await fetchJSON<SalesOrderRow | ErrorResponse>(url, {method: 'POST', body: JSON.stringify(arg)});
+        if (isErrorResponse(res)) {
+            return Promise.reject(new Error(res.error));
         }
-        const url = `/node-sage/api/CHI/salesorder/status/v2/${arg.SalesOrderNo}`;
-        const res = await fetchJSON<{status: SalesOrderStatusRow}>(url, {method: 'POST', body: JSON.stringify(body)});
-        return res?.status ?? null;
-    } catch(err:unknown) {
+        return res ?? null;
+    } catch (err: unknown) {
         if (err instanceof Error) {
             console.debug("postOrderComment()", err.message);
             return Promise.reject(err);
@@ -72,16 +65,16 @@ export async function postOrderStatus(arg:SalesOrderStatusData):Promise<SalesOrd
     }
 }
 
-export async function fetchARDivisions():Promise<ARDivisionList> {
+export async function fetchARDivisions(): Promise<ARDivisionList> {
     try {
         const url = '/api/search/division.json';
-        const res = await fetchJSON<{result: ARDivisionResponse[]}>(url, {cache: 'no-cache'});
-        const response:ARDivisionList = {};
+        const res = await fetchJSON<{ result: ARDivisionResponse[] }>(url, {cache: 'no-cache'});
+        const response: ARDivisionList = {};
         res?.result?.forEach(div => {
             response[div.ARDivisionNo] = div.ARDivisionDesc;
         });
         return response;
-    } catch(err:unknown) {
+    } catch (err: unknown) {
         if (err instanceof Error) {
             console.debug("fetchARDivisions()", err.message);
             return Promise.reject(err);

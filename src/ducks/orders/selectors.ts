@@ -5,6 +5,7 @@ import type {FetchOrdersOptions} from "@/src/api";
 import type {SalesOrderRow} from "../../types";
 import {customerKey} from "@/utils/utils";
 import dayjs from "dayjs";
+import type {SortProps} from "chums-types";
 
 export const selectLoading = (state: RootState) => state.orders.loading;
 export const selectOrdersStatus = (state: RootState) => state.orders.status;
@@ -32,7 +33,7 @@ export const selectTestTotals = (state: RootState) => state.orders.totals.test;
 export const selectWebTotals = (state: RootState) => state.orders.totals.web;
 export const selectPage = (state: RootState) => state.orders.page;
 export const selectRowsPerPage = (state: RootState) => state.orders.rowsPerPage;
-export const selectSort = (state: RootState) => state.orders.sort;
+export const selectSort = (state: RootState):SortProps<SalesOrderRow> => state.orders.sort;
 export const selectGrouping = (state: RootState) => state.orders.grouping;
 export const selectExpandAll = (state: RootState) => state.orders.expandAll;
 export const selectOrderGroupKey = (_: RootState, key: string) => key;
@@ -57,7 +58,7 @@ export const selectFetchOrderOptions = createSelector(
 
 export const selectGroupedList = createSelector(
     [selectGrouping, selectSalesOrderNo],
-    (grouping, salesOrderNo) => {
+    (grouping, salesOrderNo):SalesOrderRow[] => {
         const rows: SalesOrderRow[] = [];
         Object.values(grouping)
             .forEach(group => {
@@ -86,7 +87,7 @@ export const selectFilteredOrders = createSelector(
     (list, _imprint, arDivisionNo, customer, user,
      statusCode, onTime, late, backOrders, onCancelDate, pastCancelDate,
      invoicing, showChums, showEDI, showWeb, showTest, salesOrderNo, sort): SalesOrderRow[] => {
-        return Object.values(list)
+        return Object.values(list as SalesOrderRow[])
             .filter(row => ['S', 'B', 'R'].includes(row.OrderType))
             .filter(row => invoicing || !calcStatus(row).invoicing)
             .filter(row => onTime || !calcStatus(row).onTime)

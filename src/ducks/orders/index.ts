@@ -130,12 +130,12 @@ const ordersReducer = createReducer(initialState, (builder) => {
             state.status = 'saving';
             const group = state.grouping[action.meta.arg.groupKey];
             if (group) {
-                if (group.row.SalesOrderNo === action.meta.arg.SalesOrderNo) {
+                if (group.row.SalesOrderNo === action.meta.arg.salesOrderNo) {
                     group.row.saving = true;
                 }
                 group.salesOrders = [
-                    ...group.salesOrders.filter(row => row.SalesOrderNo !== action.meta.arg.SalesOrderNo),
-                    ...group.salesOrders.filter(row => row.SalesOrderNo === action.meta.arg.SalesOrderNo)
+                    ...group.salesOrders.filter(row => row.SalesOrderNo !== action.meta.arg.salesOrderNo),
+                    ...group.salesOrders.filter(row => row.SalesOrderNo === action.meta.arg.salesOrderNo)
                         .map(row => ({...row, saving: true})),
                 ].sort(defaultOrderSorter);
             }
@@ -145,15 +145,15 @@ const ordersReducer = createReducer(initialState, (builder) => {
             const group = state.grouping[action.meta.arg.groupKey];
             if (group) {
                 const existing = group.salesOrders.filter(row => row.SalesOrderNo !== action.payload?.SalesOrderNo);
-                const [matching] = group.salesOrders.filter(row => row.SalesOrderNo === action.payload?.SalesOrderNo);
+                let matching = group.salesOrders.find(row => row.SalesOrderNo === action.payload?.SalesOrderNo) ?? null;
                 if (action.payload && matching) {
-                    matching.status = action.payload;
+                    matching = action.payload;
                     group.salesOrders = [
                         ...existing,
-                        {...matching, status: action.payload, saving: false},
+                        {...matching, ...action.payload, saving: false},
                     ].sort(defaultOrderSorter)
-                    if (group.row.SalesOrderNo === action.meta.arg.SalesOrderNo) {
-                        group.row.status = action.payload;
+                    if (group.row.SalesOrderNo === action.meta.arg.salesOrderNo) {
+                        group.row = action.payload;
                         group.row.saving = false;
                     }
                 } else {
@@ -175,12 +175,12 @@ const ordersReducer = createReducer(initialState, (builder) => {
             const group = state.grouping[action.meta.arg.groupKey];
             if (group) {
                 group.salesOrders = [
-                    ...group.salesOrders.filter(row => row.SalesOrderNo !== action.meta.arg.SalesOrderNo),
-                    ...group.salesOrders.filter(row => row.SalesOrderNo === action.meta.arg.SalesOrderNo)
+                    ...group.salesOrders.filter(row => row.SalesOrderNo !== action.meta.arg.salesOrderNo),
+                    ...group.salesOrders.filter(row => row.SalesOrderNo === action.meta.arg.salesOrderNo)
                         .map(row => ({...row, saving: false, errorMessage: action.error.message})),
                 ].sort(defaultOrderSorter);
             }
-            if (group.row.SalesOrderNo === action.meta.arg.SalesOrderNo) {
+            if (group.row.SalesOrderNo === action.meta.arg.salesOrderNo) {
                 group.row.errorMessage = action.error.message;
                 group.row.saving = false;
             }

@@ -1,7 +1,7 @@
 import type {OpenOrderStatusCode, OpenOrderStatusGroup} from "../../types";
 import {createAction, createAsyncThunk, createReducer, createSelector} from "@reduxjs/toolkit";
 import {fetchStatusList} from "../../api";
-import type {RootState} from "../../app/configureStore";
+import type {RootState} from "@/app/configureStore.ts";
 
 export interface OrderStatusState {
     list: OpenOrderStatusCode[];
@@ -26,7 +26,7 @@ export const selectStatusCode = (_state:RootState, code:string|null) => code;
 export const selectStatusByCode = createSelector(
     [selectStatusList, selectStatusCode],
     (list, code) => {
-        const [status] = list.filter(status => status.StatusCode === code);
+        const [status] = list.filter(status => status.statusCode === code);
         return status ?? null;
     }
 )
@@ -35,7 +35,7 @@ export const selectStatusByCode = createSelector(
 
 export const statusSorter = (a: OpenOrderStatusCode, b: OpenOrderStatusCode) => {
     return a.priority === b.priority
-        ? (a.StatusDescription.toLowerCase() > b.StatusDescription.toLowerCase() ? 1 : -1)
+        ? (a.statusDescription.toLowerCase() > b.statusDescription.toLowerCase() ? 1 : -1)
         : a.priority - b.priority;
 }
 

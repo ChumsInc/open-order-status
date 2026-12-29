@@ -27,7 +27,7 @@ const OrderStatusContainer = ({
     const group = useSelector((state: RootState) => selectOrderGroup(state, groupKey(row)));
     const salesOrderFilter = useSelector(selectSalesOrderNo);
 
-    const [currentStatus] = list.filter(status => status.StatusCode === row.status?.StatusCode);
+    const [currentStatus] = list.filter(status => status.statusCode === row.status?.StatusCode);
     const groupStatus = !!group && !group.expanded && group.salesOrders.length > 1 && !salesOrderFilter;
     const saving = groupStatus ? group?.saving : row.saving;
 
@@ -44,15 +44,15 @@ const OrderStatusContainer = ({
         if (groupStatus) {
             dispatch(saveGroupStatus({
                 groupKey: key,
-                SalesOrderNo: row.SalesOrderNo,
-                StatusCode: code ?? '',
+                salesOrderNo: row.SalesOrderNo,
+                state: code ?? '',
             }));
         } else if (row.status?.StatusCode !== code) {
             dispatch(saveOrderStatus({
                 groupKey: key,
-                SalesOrderNo: row.SalesOrderNo,
-                StatusCode: code,
-                Notes: row.status?.Notes ?? null
+                salesOrderNo: row.SalesOrderNo,
+                state: code ?? '',
+                note: row.status?.Notes ?? null
             }))
         }
         setAnchorEl(null);
@@ -74,7 +74,7 @@ const OrderStatusContainer = ({
                                 <span className="visually-hidden">Saving...</span>
                             </div>
                         )}
-                        {!saving && (currentStatus?.StatusDescription || (defaultText ?? (groupStatus ? 'Set All' : 'Set Status')))}
+                        {!saving && (currentStatus?.statusDescription || (defaultText ?? (groupStatus ? 'Set All' : 'Set Status')))}
                     </button>
                 </Tooltip>
                 <button className={classNames("btn btn-sm btn-status-comments", notesButtonClassName)}

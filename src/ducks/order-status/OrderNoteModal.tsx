@@ -17,15 +17,15 @@ const OrderNoteModal = ({row, open, onClose, groupStatus}: { row: SalesOrderRow,
         if (groupStatus) {
             dispatch(saveGroupStatus({
                 groupKey: groupKey(row),
-                SalesOrderNo: row.SalesOrderNo,
-                Notes: value,
+                salesOrderNo: row.SalesOrderNo,
+                note: value,
             }));
         } else if (value !== (row.status?.Notes ?? '')) {
             dispatch(saveOrderStatus({
-                SalesOrderNo: row.SalesOrderNo,
+                salesOrderNo: row.SalesOrderNo,
                 groupKey: groupKey(row),
-                Notes: value.trim(),
-                StatusCode: row.status?.StatusCode ?? null,
+                note: value.trim(),
+                state: row.status?.StatusCode ?? '',
             }))
         }
         onClose();

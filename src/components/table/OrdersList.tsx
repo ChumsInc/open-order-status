@@ -96,7 +96,11 @@ const commentFields: DataTableField<SalesOrderRow>[] = [
     {
         field: 'lineComments',
         title: 'lineComments',
-        render: (row) => <pre><span className="bi-info-circle me-1"/>{row.lineComments?.lineComments ?? null}</pre>,
+        render: (row) => (
+            <pre>
+                <span className="bi-info-circle me-1"/>
+                {row.lineComments.join('\n')}
+            </pre>),
         colSpan: 6,
         className: 'font-monospace'
     },
