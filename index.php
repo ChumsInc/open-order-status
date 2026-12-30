@@ -10,6 +10,7 @@ $ui = new WebUI2([
     'bodyClassName' => 'container-fluid',
     'title' => "Open Order Status",
     'contentFile' => 'body.inc.php',
+    "description" => 'Sage 100 2026'
 ]);
 
 $ui->addCSS('dist/styles.css')
